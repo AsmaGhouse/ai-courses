@@ -65,11 +65,3 @@ npm test
 
 ## Security & Privacy
 See [SECURITY.md](./SECURITY.md) and [docs/threat-model.md](./docs/threat-model.md). Never commit `.env` or real `XAI_API_KEY` values.
-
-
-<!-- git init
-git add .
-git commit -m "Initial commit: AI Interactive Coding Learning Platform"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main -->
