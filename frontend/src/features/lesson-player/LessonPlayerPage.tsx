@@ -3,9 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
-  Check,
   CheckCircle2,
-  Copy,
   MessageSquare,
   RotateCcw,
   Send,
@@ -18,6 +16,7 @@ import { Card } from '../../components/ui/Card';
 import { apiClient } from '../../services/apiClient';
 import type { QuizAttemptResponse } from '../../types/api';
 import { CartoonTeacherAvatar, type AvatarState } from './CartoonTeacherAvatar';
+import { InteractiveCodeEditor } from './InteractiveCodeEditor';
 
 export function LessonPlayerPage() {
   const { courseId = '', lessonId = '' } = useParams();
@@ -25,7 +24,6 @@ export function LessonPlayerPage() {
   const queryClient = useQueryClient();
 
   const [avatarState, setAvatarState] = useState<AvatarState>('idle');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [tutorInput, setTutorInput] = useState('');
   const [chatHistory, setChatHistory] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([]);
 
@@ -102,14 +100,8 @@ export function LessonPlayerPage() {
     tutorMutation.mutate(trimmed);
   }
 
-  function copyCode(id: string, code: string) {
-    navigator.clipboard?.writeText(code);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1500);
-  }
-
   if (isLoading || !lesson) {
-    return <p className="text-sm text-slate-400">Loading lesson...</p>;
+    return <p className="text-sm text-slate-500">Loading lesson...</p>;
   }
 
   const activeLevel =
@@ -124,7 +116,7 @@ export function LessonPlayerPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Dashboard
         </Link>
@@ -139,13 +131,13 @@ export function LessonPlayerPage() {
       </div>
 
       {progress?.course_completed && (
-        <Card className="border-emerald-500/40 bg-emerald-500/10">
+        <Card className="border-emerald-200 bg-emerald-50">
           <div className="flex items-center gap-3">
-            <Award className="h-8 w-8 text-emerald-400" />
+            <Award className="h-8 w-8 text-emerald-600" />
             <div>
-              <h2 className="font-semibold text-white">Congratulations! Level / Course Completed</h2>
-              <p className="text-sm text-emerald-200">
-                You completed all required lessons in your selected path. Your progress is saved.
+              <h2 className="font-bold text-emerald-950">Congratulations! Course Completed</h2>
+              <p className="text-sm text-emerald-800">
+                You completed all required lessons in your React 19 path. Your progress is saved.
               </p>
             </div>
           </div>
@@ -162,48 +154,37 @@ export function LessonPlayerPage() {
         {/* Main Lesson + Code Demo + Quiz */}
         <div className="space-y-6 lg:col-span-2">
           <Card className="space-y-4">
-            <h1 className="text-2xl font-bold text-white">{lesson.title}</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">{lesson.title}</h1>
             <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
                 Learning Objectives
               </p>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
                 {lesson.objectives.map((obj) => (
                   <li key={obj}>{obj}</li>
                 ))}
               </ul>
             </div>
-            <div className="whitespace-pre-line text-sm leading-relaxed text-slate-200">
+            <div className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
               {lesson.content_markdown}
             </div>
           </Card>
 
           {lesson.code_examples.map((ex) => (
-            <Card key={ex.id} className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-white">Code Demo: {ex.title}</h2>
-                <Button
-                  variant="secondary"
-                  className="px-3 py-1 text-xs"
-                  onClick={() => copyCode(ex.id, ex.source_code)}
-                >
-                  {copiedId === ex.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copiedId === ex.id ? 'Copied' : 'Copy'}
-                </Button>
-              </div>
-              <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs leading-relaxed text-indigo-200">
-                <code>{ex.source_code}</code>
-              </pre>
-              {ex.explanation && <p className="text-xs text-slate-400">{ex.explanation}</p>}
-            </Card>
+            <InteractiveCodeEditor
+              key={ex.id}
+              title={ex.title}
+              initialCode={ex.source_code}
+              explanation={ex.explanation}
+            />
           ))}
 
           {lesson.quiz && (
             <Card className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-white">Lesson Quiz</h2>
-                  <p className="text-xs text-slate-400">
+                  <h2 className="text-lg font-bold text-slate-900">Lesson Quiz</h2>
+                  <p className="text-xs text-slate-500">
                     Passing score: {lesson.quiz.passing_score}%
                   </p>
                 </div>
@@ -215,8 +196,8 @@ export function LessonPlayerPage() {
               {attempt && !quizResult && (
                 <div className="space-y-4">
                   {lesson.quiz.questions.map((q, idx) => (
-                    <div key={q.id} className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                      <p className="text-sm font-medium text-white">
+                    <div key={q.id} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                      <p className="text-sm font-semibold text-slate-900">
                         {idx + 1}. {q.prompt}
                       </p>
                       <div className="space-y-2">
@@ -225,10 +206,10 @@ export function LessonPlayerPage() {
                           return (
                             <label
                               key={opt.id}
-                              className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
+                              className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm transition ${
                                 checked
-                                  ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                                  : 'border-slate-800 text-slate-300 hover:border-slate-700'
+                                  ? 'border-indigo-500 bg-indigo-50 font-medium text-indigo-950'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                               }`}
                             >
                               <input
@@ -254,12 +235,12 @@ export function LessonPlayerPage() {
                 <div
                   className={`space-y-3 rounded-xl border p-4 ${
                     quizResult.passed
-                      ? 'border-emerald-500/40 bg-emerald-500/10'
-                      : 'border-amber-500/40 bg-amber-500/10'
+                      ? 'border-emerald-200 bg-emerald-50'
+                      : 'border-amber-200 bg-amber-50'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-white">
+                    <span className="font-bold text-slate-900">
                       Score: {quizResult.score}% — {quizResult.passed ? 'Passed!' : 'Needs Review'}
                     </span>
                     {!quizResult.passed && (
@@ -270,15 +251,15 @@ export function LessonPlayerPage() {
                   </div>
 
                   {quizResult.remediation && (
-                    <div className="rounded-lg bg-slate-950/70 p-3 text-sm text-amber-100">
-                      <p className="mb-1 text-xs font-semibold uppercase text-amber-400">
+                    <div className="rounded-xl border border-amber-200 bg-white p-3 text-sm text-slate-700">
+                      <p className="mb-1 text-xs font-bold uppercase text-amber-700">
                         AI Teacher Remediation
                       </p>
                       {quizResult.remediation}
                     </div>
                   )}
 
-                  <ul className="space-y-1 text-xs text-slate-200">
+                  <ul className="space-y-1 text-xs text-slate-700">
                     {quizResult.feedback.map((fb) => (
                       <li key={fb.question_id}>
                         {fb.correct ? '✓' : '✗'} {fb.explanation}
@@ -316,27 +297,27 @@ export function LessonPlayerPage() {
 
         {/* AI Tutor Side Panel */}
         <Card className="flex h-[540px] flex-col justify-between gap-3">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div className="flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 text-indigo-400" />
-              <h2 className="font-semibold text-white">Ask AI Tutor</h2>
+              <MessageSquare className="h-4 w-4 text-indigo-600" />
+              <h2 className="font-bold text-slate-900">Ask AI Tutor</h2>
             </div>
-            <Badge tone="slate">Grok</Badge>
+            <Badge tone="indigo">Grok</Badge>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto pr-1 text-sm">
             {chatHistory.length === 0 && (
-              <p className="text-xs text-slate-400">
+              <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
                 Stuck on a concept in <strong>{lesson.title}</strong>? Ask me for an example or hint!
               </p>
             )}
             {chatHistory.map((msg, idx) => (
               <div
                 key={idx}
-                className={`rounded-xl p-3 ${
+                className={`rounded-2xl p-3 ${
                   msg.role === 'user'
-                    ? 'ml-6 bg-indigo-600 text-white'
-                    : 'mr-4 border border-slate-800 bg-slate-950 text-slate-200'
+                    ? 'ml-6 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                    : 'mr-4 border border-slate-200 bg-slate-50 text-slate-800'
                 }`}
               >
                 {msg.text}
@@ -344,7 +325,7 @@ export function LessonPlayerPage() {
             ))}
           </div>
 
-          <form onSubmit={handleAskTutor} className="flex gap-2 border-t border-slate-800 pt-3">
+          <form onSubmit={handleAskTutor} className="flex gap-2 border-t border-slate-200 pt-3">
             <input
               value={tutorInput}
               onChange={(e) => {
@@ -354,7 +335,7 @@ export function LessonPlayerPage() {
                 }
               }}
               placeholder="Ask about this lesson..."
-              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
             />
             <Button type="submit" disabled={tutorMutation.isPending} aria-label="Send question">
               <Send className="h-4 w-4" />

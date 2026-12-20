@@ -27,8 +27,8 @@ function EnrollmentCard({ courseId }: { courseId: string }) {
     <Card className="space-y-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-lg font-semibold text-white">{course.title}</h3>
-          <p className="text-xs text-slate-400">
+          <h3 className="text-lg font-bold text-slate-900">{course.title}</h3>
+          <p className="text-xs text-slate-500">
             {progress.completed_lesson_ids.length} of {progress.total_lessons} lessons completed
           </p>
         </div>
@@ -41,9 +41,9 @@ function EnrollmentCard({ courseId }: { courseId: string }) {
         )}
       </div>
 
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
         <div
-          className="h-full bg-indigo-500 transition-all"
+          className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all"
           style={{ width: `${progress.progress_percent}%` }}
         />
       </div>
@@ -71,17 +71,17 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white">Your Learning Dashboard</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Your Learning Dashboard</h1>
         <Link to="/">
           <Button variant="secondary">Browse Catalog</Button>
         </Link>
       </div>
 
-      {isLoading && <p className="text-sm text-slate-400">Loading your enrollments...</p>}
+      {isLoading && <p className="text-sm text-slate-500">Loading your enrollments...</p>}
 
       {!isLoading && enrollments.length === 0 && (
         <Card className="space-y-3 text-center">
-          <p className="text-slate-300">You have not enrolled in any courses yet.</p>
+          <p className="text-slate-600">You have not enrolled in any courses yet.</p>
           <Link to="/">
             <Button>Explore React Interactive Mastery</Button>
           </Link>

@@ -63,10 +63,10 @@ export function CartoonTeacherAvatar({
   };
 
   return (
-    <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 p-4">
+    <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-white to-violet-50 p-5 shadow-sm">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         {/* Original Cartoon AI Teacher SVG */}
-        <div className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/10 p-2">
+        <div className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-white p-2 shadow-sm ring-1 ring-indigo-100">
           <svg
             viewBox="0 0 120 120"
             className={`h-24 w-24 ${state === 'speaking' ? 'animate-avatar-float' : ''}`}
@@ -107,7 +107,7 @@ export function CartoonTeacherAvatar({
         <div className="flex-1 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-white">Nova — AI Teacher</h3>
+              <h3 className="font-bold text-slate-900">Nova — AI Teacher</h3>
               <Badge tone={state === 'speaking' ? 'emerald' : state === 'thinking' ? 'amber' : 'indigo'}>
                 {stateLabels[state]}
               </Badge>
@@ -131,7 +131,7 @@ export function CartoonTeacherAvatar({
           </div>
 
           {showTranscript && (
-            <p className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm leading-relaxed text-slate-200">
+            <p className="rounded-xl border border-indigo-100 bg-white/90 p-3 text-sm leading-relaxed text-slate-700">
               {transcript}
             </p>
           )}

@@ -16,23 +16,23 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-950/60 via-slate-900 to-slate-950 p-8">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-8 text-white shadow-lg sm:p-10">
         <div className="max-w-2xl space-y-4">
-          <Badge tone="indigo">
-            <Sparkles className="mr-1 h-3 w-3" /> Guided AI Programming Courses
-          </Badge>
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Learn to Code with Your Personal AI Teacher
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+            <Sparkles className="h-3.5 w-3.5" /> Guided AI Programming Courses
+          </span>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Learn React 19 with Your Personal AI Teacher
           </h1>
-          <p className="text-slate-300">
-            Choose your starting level, watch interactive code demos, ask the Grok-powered AI tutor
-            questions in context, and master concepts with adaptive quizzes.
+          <p className="text-indigo-100">
+            Follow one complete end-to-end path, experiment in the live code playground, ask the
+            Grok-powered AI tutor questions in context, and master concepts with adaptive quizzes.
           </p>
         </div>
       </section>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-xl font-semibold text-white">Course Catalog</h2>
+        <h2 className="text-xl font-bold text-slate-900">Course Catalog</h2>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
@@ -40,13 +40,13 @@ export function CatalogPage() {
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="Filter by topic (e.g. React, Hooks)..."
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
           />
         </div>
       </div>
 
-      {isLoading && <p className="text-sm text-slate-400">Loading courses...</p>}
-      {error && <p className="text-sm text-rose-400">Failed to load courses.</p>}
+      {isLoading && <p className="text-sm text-slate-500">Loading courses...</p>}
+      {error && <p className="text-sm text-rose-600">Failed to load courses.</p>}
 
       <div className="grid gap-6 md:grid-cols-2">
         {courses.map((course) => (
@@ -54,13 +54,13 @@ export function CatalogPage() {
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
                 {course.topics.map((t) => (
-                  <Badge key={t} tone="slate">
+                  <Badge key={t} tone="indigo">
                     {t}
                   </Badge>
                 ))}
               </div>
-              <h3 className="text-xl font-semibold text-white">{course.title}</h3>
-              <p className="text-sm leading-relaxed text-slate-300">{course.description}</p>
+              <h3 className="text-xl font-bold text-slate-900">{course.title}</h3>
+              <p className="text-sm leading-relaxed text-slate-600">{course.description}</p>
             </div>
             <div className="flex justify-end">
               <Link to={`/courses/${course.id}`}>

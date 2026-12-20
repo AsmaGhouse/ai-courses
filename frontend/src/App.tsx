@@ -30,7 +30,7 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 text-slate-900">
       <Navbar user={user} onAuthChange={refreshAuth} />
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Routes>

@@ -31,16 +31,14 @@ describe('demoEngine learning flow', () => {
     const lesson = demoEngine.getLesson('les-react-1');
     const attempt = demoEngine.startAttempt(lesson.quiz!.id);
     const failed = demoEngine.submitAttempt(attempt.id, {
-      'q-1': ['opt-1b'],
-      'q-2': ['opt-2b'],
+      'q-r1': ['o-r1-b'],
     });
     expect(failed.passed).toBe(false);
     expect(failed.remediation).toBeTruthy();
 
     const retry = demoEngine.startAttempt(lesson.quiz!.id);
     const passed = demoEngine.submitAttempt(retry.id, {
-      'q-1': ['opt-1a'],
-      'q-2': ['opt-2a'],
+      'q-r1': ['o-r1-a'],
     });
     expect(passed.passed).toBe(true);
 

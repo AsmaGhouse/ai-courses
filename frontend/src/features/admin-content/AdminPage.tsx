@@ -37,47 +37,47 @@ export function AdminPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold text-white">Admin Course Studio</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Admin Course Studio</h1>
       <Card>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Course Title</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">Course Title</label>
             <input
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. FastAPI Backend Engineering"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Slug</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">Slug</label>
             <input
               required
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="fastapi-backend-engineering"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Description</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">Description</label>
             <textarea
               required
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
               Topics (comma-separated)
             </label>
             <input
               value={topics}
               onChange={(e) => setTopics(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
 
@@ -85,9 +85,9 @@ export function AdminPage() {
             {createMutation.isPending ? 'Publishing...' : 'Create & Publish Course'}
           </Button>
 
-          {createdMsg && <p className="text-sm text-emerald-400">{createdMsg}</p>}
+          {createdMsg && <p className="text-sm font-medium text-emerald-600">{createdMsg}</p>}
           {createMutation.isError && (
-            <p className="text-sm text-rose-400">
+            <p className="text-sm font-medium text-rose-600">
               {createMutation.error instanceof Error ? createMutation.error.message : 'Failed'}
             </p>
           )}
