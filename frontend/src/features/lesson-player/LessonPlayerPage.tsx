@@ -53,7 +53,8 @@ export function LessonPlayerPage() {
     mutationFn: (q: string) => apiClient.askTutor(lessonId, q),
     onMutate: () => setAvatarState('thinking'),
     onSuccess: (res) => {
-      setChatHistory((prev) => [...prev, { role: 'assistant', text: res.answer }]);
+      const text = res.hint ? `${res.answer}\n\n[Debug: ${res.hint}]` : res.answer;
+      setChatHistory((prev) => [...prev, { role: 'assistant', text }]);
       setAvatarState('idle');
     },
     onError: () => {

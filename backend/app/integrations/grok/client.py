@@ -19,6 +19,7 @@ class GrokResult:
     model: str
     fallback_used: bool
     usage: dict | None = None
+    hint: str | None = None
 
 
 class GrokClient:
@@ -27,6 +28,29 @@ class GrokClient:
     def __init__(self) -> None:
         self._failure_count = 0
         self._circuit_open_until = 0.0
+        self._discovered_model: str | None = None
+
+    async def _discover_model(self, base_url: str, api_key: str) -> str | None:
+        if self._discovered_model:
+            return self._discovered_model
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                resp = await client.get(
+                    f"{base_url.rstrip('/')}/models",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                )
+                resp.raise_for_status()
+                items = resp.json().get("data", [])
+                skip_terms = ("whisper", "tts", "guard", "prompt-guard", "embed", "vision")
+                for item in items:
+                    mid = item.get("id", "")
+                    if mid and not any(t in mid.lower() for t in skip_terms):
+                        self._discovered_model = mid
+                        logger.info("Auto-discovered active LLM model: %s", mid)
+                        return mid
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Model auto-discovery failed: %s", exc)
+        return None
 
     def _is_circuit_open(self) -> bool:
         return time.time() < self._circuit_open_until
@@ -47,7 +71,8 @@ class GrokClient:
         lesson_excerpt: str,
         user_question: str,
     ) -> GrokResult:
-        if not settings.XAI_API_KEY or settings.XAI_API_KEY == "replace_me":
+        api_key = (settings.GROQ_API_KEY or settings.XAI_API_KEY or "").strip().strip('"').strip("'")
+        if not api_key or api_key == "replace_me":
             return GrokResult(
                 content=(
                     f"Let's look at **{lesson_title}** together! "
@@ -76,8 +101,23 @@ class GrokClient:
             lesson_excerpt=lesson_excerpt[:1500],
         )
 
+        is_groq = bool(settings.GROQ_API_KEY) or api_key.startswith("gsk_")
+        if is_groq:
+            base_url = (settings.XAI_BASE_URL or "https://api.groq.com/openai/v1").strip()
+            if "api.x.ai" in base_url:
+                base_url = "https://api.groq.com/openai/v1"
+            configured_model = (settings.GROQ_MODEL or settings.XAI_MODEL or "").strip()
+            if not configured_model or configured_model.startswith("grok-"):
+                configured_model = self._discovered_model or await self._discover_model(base_url, api_key) or "llama-3.3-70b-versatile"
+            model = configured_model
+            provider_name = "groq"
+        else:
+            base_url = (settings.XAI_BASE_URL or "https://api.x.ai/v1").strip()
+            model = (settings.XAI_MODEL or self._discovered_model or await self._discover_model(base_url, api_key) or "grok-3-mini").strip()
+            provider_name = "grok"
+
         payload = {
-            "model": settings.XAI_MODEL,
+            "model": model,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_question},
@@ -86,35 +126,62 @@ class GrokClient:
             "temperature": 0.4,
         }
         headers = {
-            "Authorization": f"Bearer {settings.XAI_API_KEY}",
+            "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
 
+        endpoint_url = f"{base_url.rstrip('/')}/chat/completions"
+
         last_exc: Exception | None = None
+        last_reason: str | None = None
+        is_client_error = False
         for attempt in range(3):
             try:
                 async with httpx.AsyncClient(
-                    base_url=settings.XAI_BASE_URL,
                     timeout=settings.GROK_REQUEST_TIMEOUT_SECONDS,
                 ) as client:
-                    resp = await client.post("/chat/completions", json=payload, headers=headers)
+                    resp = await client.post(endpoint_url, json=payload, headers=headers)
                     resp.raise_for_status()
                     data = resp.json()
                     content = data["choices"][0]["message"]["content"]
                     self._record_success()
                     return GrokResult(
                         content=content,
-                        provider="grok",
-                        model=data.get("model", settings.XAI_MODEL),
+                        provider=provider_name,
+                        model=data.get("model", model),
                         fallback_used=False,
                         usage=data.get("usage"),
                     )
+            except httpx.HTTPStatusError as exc:
+                last_exc = exc
+                status_code = exc.response.status_code
+                body_preview = exc.response.text[:240]
+                last_reason = f"HTTP {status_code}: {body_preview}"
+                logger.warning(
+                    "LLM API HTTP %s on attempt %s: %s",
+                    status_code,
+                    attempt + 1,
+                    body_preview,
+                )
+                if status_code == 404 or "model_not_found" in body_preview:
+                    self._discovered_model = None
+                    fallback_model = await self._discover_model(base_url, api_key)
+                    if fallback_model and fallback_model != payload["model"]:
+                        payload["model"] = fallback_model
+                        model = fallback_model
+                        continue
+                if 400 <= status_code < 500 and status_code != 429:
+                    is_client_error = True
+                    break
+                await asyncio.sleep((2**attempt) * 0.4 + random.uniform(0, 0.25))
             except Exception as exc:  # noqa: BLE001
                 last_exc = exc
-                logger.warning("Grok API attempt %s failed: %s", attempt + 1, type(exc).__name__)
+                last_reason = f"{type(exc).__name__}: {exc}"
+                logger.warning("LLM API attempt %s failed: %s (%s)", attempt + 1, type(exc).__name__, exc)
                 await asyncio.sleep((2**attempt) * 0.4 + random.uniform(0, 0.25))
 
-        self._record_failure()
+        if not is_client_error:
+            self._record_failure()
         logger.error("Grok API exhausted retries: %s", type(last_exc).__name__ if last_exc else "unknown")
         return GrokResult(
             content=(
@@ -124,6 +191,7 @@ class GrokClient:
             provider="fallback",
             model="error-fallback",
             fallback_used=True,
+            hint=last_reason if settings.APP_ENV == "local" else None,
         )
 
     async def generate_remediation(
@@ -133,7 +201,8 @@ class GrokClient:
         passing_score: int,
         missed_topics: list[str],
     ) -> str:
-        if not settings.XAI_API_KEY or settings.XAI_API_KEY == "replace_me":
+        api_key = (settings.GROQ_API_KEY or settings.XAI_API_KEY or "").strip().strip('"').strip("'")
+        if not api_key or api_key == "replace_me":
             topics_str = "; ".join(missed_topics) if missed_topics else lesson_title
             return (
                 f"You scored {score}% (need {passing_score}%). "

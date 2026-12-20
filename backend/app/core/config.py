@@ -1,9 +1,13 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env", "../.env"),
+        env_file=(str(_ROOT_ENV), ".env", "../.env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -17,8 +21,10 @@ class Settings(BaseSettings):
     FRONTEND_ORIGIN: str = "http://localhost:5173"
 
     XAI_API_KEY: str = ""
-    XAI_BASE_URL: str = "https://api.x.ai/v1"
-    XAI_MODEL: str = "grok-3-mini"
+    XAI_BASE_URL: str = ""
+    XAI_MODEL: str = ""
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = ""
     GROK_REQUEST_TIMEOUT_SECONDS: int = 30
     AI_MAX_OUTPUT_TOKENS: int = 1200
     AI_USER_DAILY_LIMIT: int = 50

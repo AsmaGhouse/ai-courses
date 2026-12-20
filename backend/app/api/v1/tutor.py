@@ -59,6 +59,7 @@ async def ask_tutor(
 
     return TutorAskResponse(
         answer=result.content,
+        hint=result.hint,
         provider=result.provider,
         model=result.model,
         fallback_used=result.fallback_used,
