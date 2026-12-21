@@ -13,7 +13,10 @@ pip install -q coqui-tts faster-whisper
 
 echo "==> Installing SadTalker dependencies"
 pip install -q "face_alignment==1.3.5" "imageio==2.19.3" imageio-ffmpeg librosa kornia yacs \
-  pydub scipy tqdm safetensors resampy av gfpgan facexlib basicsr
+  pydub scipy tqdm safetensors resampy av
+
+echo "==> Installing optional GFPGAN face enhancer (skips gracefully if unsupported on Python 3.12)"
+pip install -q --no-build-isolation basicsr facexlib gfpgan || echo "Skipping optional GFPGAN enhancer (SadTalker will run without --enhancer)"
 
 if [ ! -d "$SADTALKER_DIR" ]; then
   echo "==> Cloning SadTalker"

@@ -21,6 +21,11 @@ PATCHES: list[tuple[str, str, str]] = [
     ("np.int alias (removed in NumPy 1.24)", r"\bnp\.int\b", "np.int64"),
     ("np.bool alias (removed in NumPy 1.24)", r"\bnp\.bool\b", "np.bool_"),
     (
+        "np.VisibleDeprecationWarning (removed in NumPy 2.0)",
+        r"\bnp\.VisibleDeprecationWarning\b",
+        "DeprecationWarning",
+    ),
+    (
         "librosa.filters.mel positional args (keyword-only since librosa 0.10)",
         r"librosa\.filters\.mel\(\s*hp\.sample_rate\s*,\s*hp\.n_fft\s*,",
         "librosa.filters.mel(sr=hp.sample_rate, n_fft=hp.n_fft,",

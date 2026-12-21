@@ -133,7 +133,11 @@ def lip_sync(
     if still:
         cmd.append("--still")
     if enhancer:
-        cmd += ["--enhancer", "gfpgan"]
+        import importlib.util
+        if importlib.util.find_spec("gfpgan") is not None:
+            cmd += ["--enhancer", "gfpgan"]
+        else:
+            print("  gfpgan not installed, running SadTalker without face enhancer", flush=True)
     run(cmd, cwd=sadtalker_dir)
 
     videos = sorted(result_dir.rglob("*.mp4"), key=lambda p: p.stat().st_mtime)
