@@ -26,6 +26,11 @@ PATCHES: list[tuple[str, str, str]] = [
         "DeprecationWarning",
     ),
     (
+        "optional gfpgan import when running without --enhancer",
+        r"^from gfpgan import GFPGANer$",
+        "try:\n    from gfpgan import GFPGANer\nexcept Exception:\n    GFPGANer = None",
+    ),
+    (
         "librosa.filters.mel positional args (keyword-only since librosa 0.10)",
         r"librosa\.filters\.mel\(\s*hp\.sample_rate\s*,\s*hp\.n_fft\s*,",
         "librosa.filters.mel(sr=hp.sample_rate, n_fft=hp.n_fft,",
@@ -62,7 +67,7 @@ def main() -> None:
             continue
         updated = original
         for label, pattern, replacement in PATCHES:
-            updated, count = re.subn(pattern, replacement, updated)
+            updated, count = re.subn(pattern, replacement, updated, flags=re.MULTILINE)
             if count:
                 print(f"  patched {path.name}: {label} ({count}x)")
                 total += count
