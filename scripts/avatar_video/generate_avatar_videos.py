@@ -20,6 +20,7 @@ Designed for a GPU runtime (Google Colab T4 or better). Run setup_colab.sh first
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
 import json
 import os
 import re
@@ -38,7 +39,7 @@ def slugify(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
 
 
-def run(cmd: list[str], cwd: Path | None = None) -> None:
+def run(cmd: Sequence[str | Path], cwd: Path | None = None) -> None:
     print("  $", " ".join(str(c) for c in cmd), flush=True)
     subprocess.run([str(c) for c in cmd], cwd=cwd, check=True)
 
@@ -72,7 +73,7 @@ def prepare_voice_reference(voice_in: Path, work_dir: Path, max_seconds: int) ->
 class VoiceCloner:
     def __init__(self, device: str) -> None:
         os.environ.setdefault("COQUI_TOS_AGREED", "1")
-        from TTS.api import TTS  # provided by the `coqui-tts` package
+        from TTS.api import TTS  # type: ignore[import-not-found]  # Colab GPU runtime
 
         print("Loading XTTS-v2 voice model...", flush=True)
         self.tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2").to(device)
@@ -88,7 +89,7 @@ class VoiceCloner:
 
 class CaptionWriter:
     def __init__(self, device: str) -> None:
-        from faster_whisper import WhisperModel
+        from faster_whisper import WhisperModel  # type: ignore[import-not-found]  # Colab GPU runtime
 
         compute_type = "float16" if device == "cuda" else "int8"
         print("Loading faster-whisper caption model...", flush=True)
@@ -103,7 +104,18 @@ class CaptionWriter:
         return f"{h:02d}:{m:02d}:{s:02d}.{ms:03d}"
 
     def write_vtt(self, audio: Path, out_vtt: Path) -> None:
-        segments, _ = self.model.transcribe(str(audio), language="en", vad_filter=True)
+        import numpy as np  # type: ignore[import-not-found]  # Colab GPU runtime
+
+        pcm = subprocess.run(
+            [
+                "ffmpeg", "-v", "error", "-i", str(audio),
+                "-f", "f32le", "-ac", "1", "-ar", "16000", "-",
+            ],
+            capture_output=True,
+            check=True,
+        ).stdout
+        audio_np = np.frombuffer(pcm, dtype=np.float32)
+        segments, _ = self.model.transcribe(audio_np, language="en", vad_filter=True)
         lines = ["WEBVTT", ""]
         for idx, seg in enumerate(segments, start=1):
             lines += [str(idx), f"{self._ts(seg.start)} --> {self._ts(seg.end)}", seg.text.strip(), ""]
@@ -118,6 +130,8 @@ def lip_sync(
     preprocess: str,
     still: bool,
     enhancer: bool,
+    size: int = 512,
+    expression_scale: float = 1.2,
 ) -> Path:
     if result_dir.exists():
         shutil.rmtree(result_dir)
@@ -128,7 +142,8 @@ def lip_sync(
         "--source_image", image.resolve(),
         "--result_dir", result_dir.resolve(),
         "--preprocess", preprocess,
-        "--size", "256",
+        "--size", str(size),
+        "--expression_scale", str(expression_scale),
     ]
     if still:
         cmd.append("--still")
@@ -184,8 +199,12 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", help="Only generate these lesson slugs")
     parser.add_argument("--force", action="store_true", help="Regenerate videos that already exist")
     parser.add_argument("--language", default="en")
-    parser.add_argument("--preprocess", default="full", choices=["full", "crop", "extfull", "resize"],
-                        help="'full' keeps the whole studio photo; 'crop' renders the face only")
+    parser.add_argument("--preprocess", default="crop", choices=["full", "crop", "extfull", "resize"],
+                        help="'crop' focuses on face (sharper lip-sync & faster); 'full' keeps full studio photo")
+    parser.add_argument("--size", type=int, default=512, choices=[256, 512],
+                        help="Face render resolution (512 gives much sharper lips than 256)")
+    parser.add_argument("--expression-scale", type=float, default=1.25,
+                        help="Mouth/expression intensity (1.2-1.4 gives clearer lip sync)")
     parser.add_argument("--no-still", action="store_true", help="Allow more head movement")
     parser.add_argument("--no-enhancer", action="store_true", help="Skip GFPGAN face restoration (faster)")
     parser.add_argument("--no-captions", action="store_true")
@@ -198,7 +217,7 @@ def main() -> None:
     if not (args.sadtalker_dir / "inference.py").exists():
         sys.exit(f"SadTalker not found at {args.sadtalker_dir}. Run setup_colab.sh first.")
 
-    import torch
+    import torch  # type: ignore[import-not-found]  # Colab GPU runtime
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cpu":
@@ -240,6 +259,7 @@ def main() -> None:
         raw_video = lip_sync(
             args.sadtalker_dir, args.image, speech, work_dir / f"sadtalker_{slug}",
             preprocess=args.preprocess, still=not args.no_still, enhancer=not args.no_enhancer,
+            size=args.size, expression_scale=args.expression_scale,
         )
         finalize_video(raw_video, speech, out_mp4)
 
