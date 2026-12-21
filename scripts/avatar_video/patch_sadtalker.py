@@ -38,7 +38,7 @@ PATCHES: list[tuple[str, str, str]] = [
     (
         "NumPy 2.0 scalar conversion in resize_n_crop_img",
         r"def resize_n_crop_img\(img, lm, t, s, target_size=224\., mask=None\):",
-        "def resize_n_crop_img(img, lm, t, s, target_size=224., mask=None):\n    t = np.asarray(t).reshape(-1)\n    s = float(np.asarray(s).reshape(-1)[0])",
+        "def resize_n_crop_img(img, lm, t, s, target_size=224., mask=None):\n    t = np.asarray(t).reshape(-1)\n    s = np.float64(np.asarray(s).reshape(-1)[0])",
     ),
     (
         "NumPy 2.0 float() on 1-element arrays in preprocess.py",
