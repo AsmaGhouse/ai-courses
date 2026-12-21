@@ -12,11 +12,11 @@ echo "==> Installing voice cloning + captions (coqui-tts, faster-whisper)"
 pip install -q coqui-tts faster-whisper
 
 echo "==> Installing SadTalker dependencies"
-pip install -q face_alignment imageio imageio-ffmpeg librosa kornia yacs \
+pip install -q face_alignment facexlib imageio imageio-ffmpeg librosa kornia yacs \
   pydub scipy tqdm safetensors resampy av
 
-echo "==> Installing optional GFPGAN face enhancer (skips gracefully if unsupported on Python 3.12)"
-pip install -q --no-build-isolation basicsr facexlib gfpgan || echo "Skipping optional GFPGAN enhancer (SadTalker will run without --enhancer)"
+echo "==> Installing optional GFPGAN face enhancer (skips gracefully if unsupported on Python 3.12+)"
+pip install -q --no-build-isolation basicsr gfpgan || echo "Skipping optional GFPGAN enhancer (SadTalker will run without --enhancer)"
 
 if [ ! -d "$SADTALKER_DIR" ]; then
   echo "==> Cloning SadTalker"
