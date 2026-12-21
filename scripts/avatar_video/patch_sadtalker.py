@@ -36,6 +36,26 @@ PATCHES: list[tuple[str, str, str]] = [
         "librosa.filters.mel(sr=hp.sample_rate, n_fft=hp.n_fft,",
     ),
     (
+        "NumPy 2.0 scalar conversion in resize_n_crop_img",
+        r"def resize_n_crop_img\(img, lm, t, s, target_size=224\., mask=None\):",
+        "def resize_n_crop_img(img, lm, t, s, target_size=224., mask=None):\n    t = np.asarray(t).reshape(-1)\n    s = float(np.asarray(s).reshape(-1)[0])",
+    ),
+    (
+        "NumPy 2.0 float() on 1-element arrays in preprocess.py",
+        r"float\(\(([^)]+)\)\)",
+        r"float(np.asarray(\1).reshape(-1)[0])",
+    ),
+    (
+        "NumPy 2.0 .astype(np.int32) on Python float in preprocess.py",
+        r"\((w/2 - target_size/2 \+ [^)]+)\)\.astype\(np\.int32\)",
+        r"int(\1)",
+    ),
+    (
+        "NumPy 2.0 .astype(np.int32) on up in preprocess.py",
+        r"\((h/2 - target_size/2 \+ [^)]+)\)\.astype\(np\.int32\)",
+        r"int(\1)",
+    ),
+    (
         "ragged array in face alignment params (NumPy >= 1.24)",
         r"trans_params = np\.array\(\[w0, h0, s, t\[0\], t\[1\]\]\)",
         "trans_params = np.array([w0, h0, s, float(np.ravel(t[0])[0]), float(np.ravel(t[1])[0])])",
