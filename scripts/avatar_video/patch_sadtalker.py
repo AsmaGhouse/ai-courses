@@ -60,6 +60,11 @@ PATCHES: list[tuple[str, str, str]] = [
         r"trans_params = np\.array\(\[w0, h0, s, t\[0\], t\[1\]\]\)",
         "trans_params = np.array([w0, h0, s, float(np.ravel(t[0])[0]), float(np.ravel(t[1])[0])])",
     ),
+    (
+        "NumPy 2.0 float(item) in hsplit(trans_params, 5)",
+        r"float\(item\) for item in np\.hsplit\(trans_params, 5\)",
+        "float(np.asarray(item).reshape(-1)[0]) for item in np.hsplit(trans_params, 5)",
+    ),
 ]
 
 
