@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 
 class TutorAskRequest(BaseModel):
     lesson_id: str
-    question: str = Field(min_length=2, max_length=1000)
+    question: str = Field(min_length=2, max_length=4000)
 
 
 class TutorAskResponse(BaseModel):

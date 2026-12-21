@@ -1,0 +1,97 @@
+{
+  "course": "React 19 Interactive Mastery",
+  "lessons": [
+    {
+      "title": "1.1 Your First React Component & JSX",
+      "script": "Hi, and welcome to React 19 Interactive Mastery! In this first lesson, we'll build your very first React component. A component is simply a JavaScript or TypeScript function that returns UI. That UI is written in JSX, which looks like HTML but lives right inside your code. Here's the key idea: whenever you want to show a dynamic value, wrap it in curly braces. For example, a GreetingCard component receives a name prop and renders Hello, followed by the name inside curly braces. If you pass the name Learner, the heading shows Hello, Learner! Try it in the playground below. Change the name, click Run Code, and watch the preview update. Then take the quick quiz to lock in what you learned."
+    },
+    {
+      "title": "1.2 Props, Children & Conditional Rendering",
+      "script": "In this lesson, we make components reusable with props, children, and conditional rendering. Props are inputs a parent passes to a child, just like attributes on an HTML tag. There's also a special prop called children, which is whatever you place between a component's opening and closing tags. That's how wrapper components like cards, modals, and banners work. Now, conditional rendering. Look at the AlertBanner example. If the visible prop is false, the component simply returns null, and React renders nothing. Otherwise, it wraps its children in a styled alert box. You can also use a ternary, or the double ampersand operator, right inside JSX. Try toggling visible in the playground and watch the banner appear and disappear."
+    },
+    {
+      "title": "1.3 Lists, Keys & Event Handling",
+      "script": "Real apps display lists, like courses, comments, or products. In React, you turn an array into UI using the map method, returning one JSX element per item. Each item needs a key prop, a stable and unique identifier such as an id from your data. Keys help React figure out exactly which items were added, removed, or reordered, so it updates the screen efficiently. Avoid using the array index as a key when items can move. In the TopicList example, every list item gets its key from item dot id, and each button has an onClick handler that calls onSelect with that id. Notice that we pass a function, not the result of calling one. Click a topic in the playground and watch the console log your selection."
+    },
+    {
+      "title": "2.1 Interactive State with useState",
+      "script": "So far, our components only display data. Now let's make them interactive with state. Props come from the parent and are read only. State is data a component owns and can change over time. You create it with the useState hook. It returns a pair: the current value, and a setter function. In the CounterButton example, we start count at zero. When the button is clicked, we call setCount with a function that takes the previous count and adds one. This functional update form always uses the latest value, which matters when updates happen quickly. Every time you call the setter, React re-renders the component with the new value. Click the button in the preview a few times and watch the count grow."
+    },
+    {
+      "title": "2.2 Controlled Forms & Lifting State Up",
+      "script": "Forms are everywhere, so let's handle them the React way. A controlled input gets its value from state, and updates that state in its onChange handler. That keeps React as the single source of truth, which makes validation and submission predictable. In the SearchBox example, the input's value comes from a query prop, and every keystroke calls onQueryChange with the new text. But where does that query live? When two sibling components need the same data, for example a search box and a results list, you lift the state up to their closest common parent. The parent owns the state, and passes both the value and the setter down as props. Type in the playground and watch each change flow back up."
+    },
+    {
+      "title": "3.1 Side Effects & Cleanup with useEffect",
+      "script": "Sometimes a component needs to talk to the outside world: fetch data, start a timer, or listen to browser events. These are side effects, and in React we handle them with useEffect. The effect runs after React updates the screen. The dependency array at the end controls when it runs again. An empty array means it runs only once, after the first render. Just as important is cleanup. If you add an event listener or start a timer, return a function that removes it. In the WindowWidth example, we listen for the resize event, update state with the new width, and the cleanup removes the listener when the component unmounts. That prevents memory leaks and duplicate listeners. Resize the preview and watch the width update."
+    },
+    {
+      "title": "3.2 Refs & React 19 ref-as-a-Prop",
+      "script": "Refs give you a way to hold onto a value, or a DOM element, without causing re-renders. You create one with useRef, and read or write it through its current property. The most common use is reaching a DOM node, for example to focus an input. Here's a great React 19 improvement: function components can now accept ref directly as a normal prop. You no longer need to wrap them in forwardRef. In the example, CustomInput simply receives ref in its props and attaches it to the input element. The FocusForm parent creates a ref, passes it down, and a button calls focus on the ref's current element. Click Focus in the playground, and the cursor jumps right into the input."
+    },
+    {
+      "title": "3.3 Global State with Context & useReducer",
+      "script": "When many components need the same data, like the current theme or the logged in user, passing props through every level gets painful. That's called prop drilling, and Context solves it. You create a context, provide a value near the top of your tree, and any component below can read it. React 19 makes this cleaner: you can render the context itself with a value prop, instead of writing dot Provider. For more complex state logic, pair Context with useReducer. A reducer is a function that takes the current state and an action, and returns the next state. In the ThemeProvider example, the reducer toggles between dark and light, and the context shares the theme with the whole app."
+    },
+    {
+      "title": "4.1 Building Reusable Custom Hooks",
+      "script": "As your app grows, you'll notice the same stateful logic repeated across components. Custom hooks let you extract that logic into a reusable function. A custom hook is just a function whose name starts with use, and which calls other hooks inside it. In this lesson's example, useDebounce takes a value and a delay. It keeps a debounced copy in state, and uses an effect to update that copy only after the user stops typing for the given delay. The cleanup clears the previous timer on every keystroke. The SearchPreview component then uses it in a single line. This pattern is perfect for search boxes that call an API. Type quickly in the preview, and notice the debounced value only updates when you pause."
+    },
+    {
+      "title": "4.2 Creating Custom Hooks: useToggle & useLocalStorage",
+      "script": "Now let's practice creating your own custom hooks, step by step. First, start the name with use, so React and your linter can apply the rules of hooks. Second, accept parameters, such as an initial value or a storage key. Third, call built-in hooks like useState and useEffect at the top level, never inside loops or conditions. Fourth, return what the component needs, often a pair like a value and a helper function. In the useToggle example, we store a boolean, create a stable toggle function with useCallback, and return both. The FeatureSwitch component now flips notifications on and off with almost no code. As a challenge, try writing a useLocalStorage hook that saves its value to the browser and restores it on reload."
+    },
+    {
+      "title": "4.3 Context API Deep Dive & Provider Pattern",
+      "script": "Let's go deeper into Context with a production pattern: a provider plus a custom hook. Instead of letting every component call useContext directly, we create an AuthProvider that holds the user state and a login function, and a useAuth hook that reads the context. Inside useAuth, if the context is null, we throw a clear error saying it must be used inside AuthProvider. That catches setup mistakes immediately, and gives every consumer a fully typed, non null value in TypeScript. Any component can now call useAuth to get the current user or log in, with no prop drilling at all. Keep contexts focused, for example one for auth and one for theme, so updates only re-render the components that care."
+    },
+    {
+      "title": "4.4 React Router & Protected Routes",
+      "script": "Most apps have pages that only signed in users should see, like a dashboard. With React Router, we protect them using a ProtectedRoute component. It checks whether the user is authenticated. If not, it returns the Navigate component pointing to the login page, with the replace option, so the protected URL isn't left in the browser history. If the user is signed in, it renders Outlet, which displays the nested child route. You wrap all private routes inside this one guard, which keeps your routing clean. One important rule: route guards improve the user experience, but real security always lives on the backend. Your API must still check the user's token and permissions on every request."
+    },
+    {
+      "title": "4.5 Redux Toolkit (Slices, Store & Thunks)",
+      "script": "When global state gets large, many teams reach for Redux, and Redux Toolkit is the modern, official way to write it. The heart of it is createSlice. You give it a name, an initial state, and reducer functions, and it generates the action creators for you. Inside those reducers, you can write code that looks like mutation, such as pushing into state dot items, because Redux Toolkit uses Immer to turn it into a safe, immutable update. In the cartSlice example, the addItem reducer pushes a new product into the cart. Then you combine slices with configureStore. For API calls, createAsyncThunk handles the pending, fulfilled, and rejected states automatically, so your UI can show loading spinners and errors."
+    },
+    {
+      "title": "4.6 Redux Middleware & Listener Patterns",
+      "script": "Middleware lets you step in between dispatching an action and the reducer receiving it. That's the perfect place for logging, analytics, or side effects like refreshing an auth token. A Redux middleware is a function that receives the store, returns a function that receives next, which returns a function that receives the action. Inside, you can inspect the action, call next to pass it along, and look at the new state afterwards. In the logger example, we log each action before calling next, then log the updated state. Redux Toolkit also offers createListenerMiddleware, which lets you react to specific actions in a clean, declarative way. Use middleware for cross cutting concerns, and keep your reducers pure and simple."
+    },
+    {
+      "title": "4.7 Memoization & React 19 Compiler",
+      "script": "Let's talk performance. Every re-render runs your component function again. For expensive work, useMemo caches a computed value and only recalculates when its dependencies change. useCallback does the same for functions, which helps when passing callbacks to memoized children. In the FilteredList example, filtering the items only reruns when the items or the query change. Now the exciting part: the React Compiler can analyze your code at build time and add this memoization automatically, for components that follow the rules of React. That means less manual useMemo and useCallback. Still, understand these hooks, because you'll see them in existing codebases, and measure with the React DevTools profiler before optimizing."
+    },
+    {
+      "title": "5.1 Async Actions & useActionState",
+      "script": "React 19 introduces Actions, a simpler way to handle form submissions and async updates. The star is useActionState. You give it an async action function and an initial state, and it returns three things: the current state, a form action, and an isPending flag. You pass the form action straight to the form's action prop. When the user submits, React calls your function with the previous state and the form data, tracks the pending status, and stores whatever you return as the new state. In the NewsletterForm example, we read the email from the form data and return either a success or an error message. The button disables itself while pending. No manual loading flags, and no try catch boilerplate in your component."
+    },
+    {
+      "title": "5.2 Pending UI with useFormStatus",
+      "script": "Often you want a reusable submit button that knows when its form is submitting. React 19 gives you useFormStatus, imported from react dom. Call it inside any component rendered within a form, and it returns details like pending. In the SubmitButton example, the button disables itself and shows Submitting while pending is true, and shows Save Changes otherwise. The important rule: the component calling useFormStatus must be inside the form element, because it reads the status of its parent form. This removes prop drilling. You don't need to pass an isLoading prop through every form. Drop the same SubmitButton into any form in your app, and it automatically reflects that form's submission state."
+    },
+    {
+      "title": "5.3 Instant Feedback with useOptimistic",
+      "script": "Users love apps that feel instant. useOptimistic lets you show the expected result immediately, while the real request is still in flight. You pass it the current value and an update function. It gives you back the optimistic value, and a function to apply an optimistic update. In the LikeButton example, clicking the button increases the like count on screen right away. Then we await the real onLike request. When the action finishes, React automatically reconciles back to the real value. If the request fails, the optimistic change disappears. Use this for likes, comments, chat messages, and to do items, anywhere the user expects immediate feedback."
+    },
+    {
+      "title": "6.1 Reading Promises & Context with use()",
+      "script": "React 19 adds a new API simply called use. It reads the value of a resource during render, either a Promise or a Context. When you pass a Promise, the component suspends until it resolves, and the nearest Suspense boundary shows its fallback in the meantime. In the UserProfile example, we receive a userPromise as a prop, call use on it, and render the user's name once it's ready. Unlike regular hooks, use can be called inside conditions and loops, which makes it more flexible than useContext. One tip: create the Promise outside the component, for example in a parent or a data layer, rather than creating a new Promise on every render."
+    },
+    {
+      "title": "6.2 Suspense, Error Boundaries & useTransition",
+      "script": "Async UI needs three tools working together. Suspense shows a fallback, like a skeleton loader, while its children wait for data or lazy loaded code. Error Boundaries catch errors thrown during rendering, and show a friendly error screen instead of a blank page. And useTransition lets you mark a state update as non urgent, so typing and clicking stay responsive while React prepares the next view in the background. In the TabSwitcher example, we wrap the tab change in startTransition, and show Loading while isPending is true. In React 19, transitions can also wrap async functions, which pairs nicely with Actions. Combine all three, and your app stays smooth even when data is slow."
+    },
+    {
+      "title": "6.3 Server Components, Server Actions & Metadata",
+      "script": "React Server Components change where your code runs. A Server Component runs only on the server, so its code never ships to the browser, and it can read a database or a file directly with await. When you need interactivity, like useState or click handlers, you add the use client directive at the top of a file, making it a Client Component. Server Actions, marked with use server, let a form call a server function directly, without a hand written API route. React 19 also lets you render title and meta tags inside any component, and React moves them into the document head. In practice, you'll use these features through a framework like Next.js. Keep most components on the server, and add client components only where you need interactivity."
+    },
+    {
+      "title": "6.4 TanStack Query & Server-State Caching",
+      "script": "Data from your API is server state. It can go stale, it's shared across screens, and it needs caching. TanStack Query manages all of that for you. With useQuery, you provide a query key, which uniquely identifies the data, and a query function that fetches it. You get back data, isLoading, and error, plus automatic caching, background refetching, and retries. For changes, useMutation sends updates to the server, and on success you call invalidateQueries with the related key, so fresh data is fetched. This very platform uses TanStack Query for courses, lessons, and progress. A good rule: keep server state in TanStack Query, and keep only true client state, like UI toggles, in useState, Context, or Redux."
+    },
+    {
+      "title": "6.5 Testing React 19 Components & Hooks",
+      "script": "Finally, let's make sure our components keep working. We'll use Vitest as the test runner, and React Testing Library to render components. The philosophy is simple: test what the user sees and does, not internal implementation details. Render the component, find elements the way a user would, preferably with getByRole, simulate interactions, and check the visible result. In the CounterButton test, we render the button, find it by its role, click it once, and expect the text to read Clicked 1 times. Querying by role also checks accessibility, because screen readers rely on those same roles. Congratulations on reaching the end of React 19 Interactive Mastery! Keep building, keep testing, and keep experimenting in the playground."
+    }
+  ]
+}

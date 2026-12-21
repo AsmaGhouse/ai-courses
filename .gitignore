@@ -28,3 +28,9 @@ frontend/.vite/
 Thumbs.db
 .vscode/
 .idea/
+
+# Avatar video generation artifacts & raw personal voice samples
+scripts/avatar_video/SadTalker/
+scripts/avatar_video/output/
+scripts/avatar_video/inputs/
+frontend/public/assets/voice.mp4

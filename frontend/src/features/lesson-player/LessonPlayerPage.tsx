@@ -15,8 +15,9 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { apiClient } from '../../services/apiClient';
 import type { QuizAttemptResponse } from '../../types/api';
-import { CartoonTeacherAvatar, type AvatarState } from './CartoonTeacherAvatar';
+import { type AvatarState } from './CartoonTeacherAvatar';
 import { InteractiveCodeEditor } from './InteractiveCodeEditor';
+import { LessonVideoPlayer } from './LessonVideoPlayer';
 
 export function LessonPlayerPage() {
   const { courseId = '', lessonId = '' } = useParams();
@@ -145,10 +146,38 @@ export function LessonPlayerPage() {
         </Card>
       )}
 
-      <CartoonTeacherAvatar
-        state={avatarState}
+      <LessonVideoPlayer
+        lessonTitle={lesson.title}
+        avatarState={avatarState}
         transcript={lesson.transcript}
         onStateChange={setAvatarState}
+        onPrepareSpeech={async () => {
+          const codeSummary = lesson.code_examples
+            .map((ex) => `${ex.title}: ${ex.explanation}\nCode:\n${ex.source_code}`)
+            .join('\n\n');
+          const prompt =
+            `Explain the entire lesson "${lesson.title}" clearly as a friendly teacher speaking aloud. ` +
+            `Cover all learning objectives (${lesson.objectives.join('; ')}), the full lesson concepts, ` +
+            `and walk through the code example step-by-step:\n${codeSummary}`;
+
+          try {
+            const res = await apiClient.askTutor(lesson.id, prompt.slice(0, 3500));
+            if (!res.fallback_used && res.answer) {
+              return res.answer;
+            }
+          } catch {
+            // Fall back to structured full lesson script below
+          }
+
+          return [
+            lesson.transcript,
+            `Learning objectives: ${lesson.objectives.join('. ')}.`,
+            lesson.content_markdown,
+            ...lesson.code_examples.map(
+              (ex) => `Let's look at the example ${ex.title}. ${ex.explanation}`,
+            ),
+          ].join('\n\n');
+        }}
       />
 
       <div className="grid gap-6 lg:grid-cols-3">

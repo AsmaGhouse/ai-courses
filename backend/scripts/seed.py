@@ -96,7 +96,15 @@ def seed_database(db: Session) -> None:
 
     existing_course = db.scalar(select(Course).where(Course.slug == "react-19-interactive-mastery"))
     if existing_course:
-        if len(existing_course.levels) == 1 and len(existing_course.levels[0].modules) == 6:
+        is_current = (
+            db.scalar(select(Lesson).where(Lesson.title == "4.7 Memoization & React 19 Compiler"))
+            is not None
+        )
+        if (
+            is_current
+            and len(existing_course.levels) == 1
+            and len(existing_course.levels[0].modules) == 6
+        ):
             db.commit()
             return
         db.delete(existing_course)
@@ -226,7 +234,7 @@ def seed_database(db: Session) -> None:
          "Where must built-in hooks be called inside a custom hook?",
          [("At the top level, never inside loops or conditions", True), ("Inside setTimeout", False)],
          "Hooks must always be called unconditionally at the top level."),
-        (m4, "4.2 Context API Deep Dive & Provider Pattern", 2, 12,
+        (m4, "4.3 Context API Deep Dive & Provider Pattern", 3, 12,
          ["Build a typed Context with a custom useAuth() hook"],
          "Wrap useContext in a custom hook that enforces Provider usage.",
          "Pairing Context with a custom hook gives consumers full TypeScript safety.",
@@ -235,7 +243,7 @@ def seed_database(db: Session) -> None:
          "Why wrap useContext(MyContext) inside a custom hook?",
          [("To enforce Provider usage and clean TypeScript types", True), ("To bypass React rendering", False)],
          "Wrapping useContext enforces Provider usage."),
-        (m4, "4.3 React Router & Protected Routes", 3, 12,
+        (m4, "4.4 React Router & Protected Routes", 4, 12,
          ["Protect routes with Navigate and Outlet"],
          "ProtectedRoute redirects unauthenticated users with <Navigate to='/auth' replace />.",
          "Protected routes improve UX while backend enforces real authorization.",
@@ -244,7 +252,7 @@ def seed_database(db: Session) -> None:
          "What does <Navigate to='/auth' replace /> do in a ProtectedRoute?",
          [("Redirects without adding to browser history", True), ("Deletes the database", False)],
          "replace avoids pushing the protected URL onto history."),
-        (m4, "4.4 Redux Toolkit (Slices, Store & Thunks)", 4, 15,
+        (m4, "4.5 Redux Toolkit (Slices, Store & Thunks)", 5, 15,
          ["Create typed slices with createSlice and async thunks"],
          "createSlice generates actions and reducers using Immer; createAsyncThunk handles async lifecycles.",
          "Redux Toolkit eliminates Redux boilerplate.",
@@ -253,7 +261,7 @@ def seed_database(db: Session) -> None:
          "Which Redux Toolkit function generates both action creators and a reducer?",
          [("createSlice", True), ("useEffect", False)],
          "createSlice generates actions and reducers together."),
-        (m4, "4.5 Redux Middleware & Listener Patterns", 5, 13,
+        (m4, "4.6 Redux Middleware & Listener Patterns", 6, 13,
          ["Intercept actions with custom Redux middleware"],
          "Middleware sits between dispatch(action) and reducers for logging, analytics, or side effects.",
          "Middleware intercepts dispatched actions before reducers run.",
@@ -262,7 +270,7 @@ def seed_database(db: Session) -> None:
          "In Redux middleware, what does calling next(action) do?",
          [("Forwards the action to the next middleware or reducer", True), ("Cancels the action permanently", False)],
          "next(action) passes the action down the chain."),
-        (m4, "4.6 Memoization & React 19 Compiler", 6, 12,
+        (m4, "4.7 Memoization & React 19 Compiler", 7, 12,
          ["Understand useMemo, useCallback, and the React Compiler"],
          "The React 19 Compiler automatically memoizes pure components and values at build time.",
          "React 19 Compiler optimizes re-renders automatically for pure React code.",

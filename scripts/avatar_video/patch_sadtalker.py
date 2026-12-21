@@ -1,0 +1,70 @@
+"""Apply small compatibility patches so SadTalker runs on current Colab images.
+
+SadTalker was written against older NumPy, librosa and torchvision releases. Each patch
+only applies when the old pattern is present, so running this script twice is safe.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+PATCHES: list[tuple[str, str, str]] = [
+    (
+        "torchvision functional_tensor import (removed in torchvision 0.17)",
+        r"from torchvision\.transforms\.functional_tensor import rgb_to_grayscale",
+        "from torchvision.transforms.functional import rgb_to_grayscale",
+    ),
+    ("np.float alias (removed in NumPy 1.24)", r"\bnp\.float\b", "np.float64"),
+    ("np.int alias (removed in NumPy 1.24)", r"\bnp\.int\b", "np.int64"),
+    ("np.bool alias (removed in NumPy 1.24)", r"\bnp\.bool\b", "np.bool_"),
+    (
+        "librosa.filters.mel positional args (keyword-only since librosa 0.10)",
+        r"librosa\.filters\.mel\(\s*hp\.sample_rate\s*,\s*hp\.n_fft\s*,",
+        "librosa.filters.mel(sr=hp.sample_rate, n_fft=hp.n_fft,",
+    ),
+    (
+        "ragged array in face alignment params (NumPy >= 1.24)",
+        r"trans_params = np\.array\(\[w0, h0, s, t\[0\], t\[1\]\]\)",
+        "trans_params = np.array([w0, h0, s, float(np.ravel(t[0])[0]), float(np.ravel(t[1])[0])])",
+    ),
+]
+
+
+def candidate_files(sadtalker_dir: Path) -> list[Path]:
+    files = list(sadtalker_dir.rglob("*.py"))
+    spec = importlib.util.find_spec("basicsr")
+    if spec and spec.submodule_search_locations:
+        for location in spec.submodule_search_locations:
+            files += list(Path(location).rglob("*.py"))
+    return files
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        sys.exit("usage: python patch_sadtalker.py <SadTalker dir>")
+    sadtalker_dir = Path(sys.argv[1])
+    if not sadtalker_dir.exists():
+        sys.exit(f"SadTalker directory not found: {sadtalker_dir}")
+
+    total = 0
+    for path in candidate_files(sadtalker_dir):
+        try:
+            original = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        updated = original
+        for label, pattern, replacement in PATCHES:
+            updated, count = re.subn(pattern, replacement, updated)
+            if count:
+                print(f"  patched {path.name}: {label} ({count}x)")
+                total += count
+        if updated != original:
+            path.write_text(updated, encoding="utf-8")
+    print(f"Applied {total} patch(es).")
+
+
+if __name__ == "__main__":
+    main()
