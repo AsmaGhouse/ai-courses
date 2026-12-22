@@ -309,10 +309,12 @@ export function CartoonTeacherAvatar({
               </Badge>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={toggleRecordedVoice} className="px-3 py-1.5 text-xs">
-                {isPlayingRecorded ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                {isPlayingRecorded ? 'Pause Voice' : 'Play Avatar Voice'}
-              </Button>
+              {voiceFileAvailable && (
+                <Button onClick={toggleRecordedVoice} className="px-3 py-1.5 text-xs">
+                  {isPlayingRecorded ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  {isPlayingRecorded ? 'Pause Voice' : 'Play Avatar Voice'}
+                </Button>
+              )}
               {speechSupported && (
                 <Button
                   variant="secondary"
@@ -340,12 +342,6 @@ export function CartoonTeacherAvatar({
               </Button>
             </div>
           </div>
-
-          {!voiceFileAvailable && (
-            <p className="text-xs text-amber-700">
-              Place your MP4 voice file at <code>frontend/public/assets/voice.mp4</code> to play the recorded voice.
-            </p>
-          )}
 
           {showTranscript && (
             <p className="max-h-40 overflow-y-auto whitespace-pre-line rounded-xl border border-indigo-100 bg-white/90 p-3 text-sm leading-relaxed text-slate-700">
