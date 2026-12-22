@@ -71,6 +71,7 @@ export function LessonPlayerPage() {
     mutationFn: () => apiClient.completeLesson(courseId, lessonId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['progress', courseId] });
+      queryClient.invalidateQueries({ queryKey: ['my-enrollments'] });
     },
   });
 
@@ -110,8 +111,17 @@ export function LessonPlayerPage() {
     course?.levels.find((l) => l.id === progress?.selected_level_id) || course?.levels[0];
   const allLessons = activeLevel?.modules.flatMap((m) => m.lessons) || [];
   const currentIdx = allLessons.findIndex((l) => l.id === lesson.id);
+  const prevLesson = currentIdx > 0 ? allLessons[currentIdx - 1] : null;
   const nextLesson = currentIdx >= 0 && currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null;
   const isCompleted = progress?.completed_lesson_ids.includes(lesson.id);
+
+  function goToLesson(targetLessonId: string) {
+    setAttempt(null);
+    setQuizResult(null);
+    setChatHistory([]);
+    navigate(`/learn/${courseId}/${targetLessonId}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   return (
     <div className="space-y-6">
@@ -146,11 +156,27 @@ export function LessonPlayerPage() {
         </Card>
       )}
 
+      <div className="space-y-1">
+        {allLessons.length > 0 && currentIdx >= 0 && (
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+            Lesson {currentIdx + 1} of {allLessons.length} • {lesson.estimated_minutes} min
+          </p>
+        )}
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          {lesson.title}
+        </h1>
+      </div>
+
       <LessonVideoPlayer
         lessonTitle={lesson.title}
         avatarState={avatarState}
         transcript={lesson.transcript}
         onStateChange={setAvatarState}
+        onVideoComplete={() => {
+          if (!isCompleted && !completeMutation.isPending) {
+            completeMutation.mutate();
+          }
+        }}
         onPrepareSpeech={async () => {
           const codeSummary = lesson.code_examples
             .map((ex) => `${ex.title}: ${ex.explanation}\nCode:\n${ex.source_code}`)
@@ -180,11 +206,34 @@ export function LessonPlayerPage() {
         }}
       />
 
+      {/* Previous / Next Video Bar below the video player */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-sm">
+        <Button
+          variant="secondary"
+          disabled={!prevLesson}
+          onClick={() => prevLesson && goToLesson(prevLesson.id)}
+        >
+          <ArrowLeft className="h-4 w-4" /> Previous Video
+        </Button>
+
+        {allLessons.length > 0 && currentIdx >= 0 && (
+          <span className="text-xs font-semibold text-slate-500">
+            Lesson {currentIdx + 1} of {allLessons.length}
+          </span>
+        )}
+
+        <Button
+          disabled={!nextLesson}
+          onClick={() => nextLesson && goToLesson(nextLesson.id)}
+        >
+          Next Video <ArrowRight className="h-4 w-4" />
+        </Button>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main Lesson + Code Demo + Quiz */}
         <div className="space-y-6 lg:col-span-2">
           <Card className="space-y-4">
-            <h1 className="text-2xl font-extrabold text-slate-900">{lesson.title}</h1>
             <div className="space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
                 Learning Objectives
@@ -301,7 +350,15 @@ export function LessonPlayerPage() {
             </Card>
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm">
+            <Button
+              variant="secondary"
+              disabled={!prevLesson}
+              onClick={() => prevLesson && goToLesson(prevLesson.id)}
+            >
+              <ArrowLeft className="h-4 w-4" /> Previous Video
+            </Button>
+
             <Button
               variant="secondary"
               onClick={() => completeMutation.mutate()}
@@ -310,18 +367,12 @@ export function LessonPlayerPage() {
               {isCompleted ? 'Completed ✓' : 'Mark Lesson Complete'}
             </Button>
 
-            {nextLesson && (
-              <Button
-                onClick={() => {
-                  setAttempt(null);
-                  setQuizResult(null);
-                  setChatHistory([]);
-                  navigate(`/learn/${courseId}/${nextLesson.id}`);
-                }}
-              >
-                Next Lesson <ArrowRight className="h-4 w-4" />
-              </Button>
-            )}
+            <Button
+              disabled={!nextLesson}
+              onClick={() => nextLesson && goToLesson(nextLesson.id)}
+            >
+              Next Video <ArrowRight className="h-4 w-4" />
+            </Button>
           </div>
         </div>
 

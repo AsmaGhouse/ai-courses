@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Play } from 'lucide-react';
+import { BookOpen, Lock, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
@@ -29,9 +29,16 @@ export function CourseOverviewPage({ user }: { user: User | null }) {
   }, [course, selectedLevelId]);
 
   const enrollMutation = useMutation({
-    mutationFn: () => apiClient.enroll(courseId, selectedLevelId || undefined),
-    onSuccess: () => {
+    mutationFn: async (targetLessonId?: string) => {
+      await apiClient.enroll(courseId, selectedLevelId || undefined);
+      return targetLessonId;
+    },
+    onSuccess: (targetLessonId) => {
       queryClient.invalidateQueries({ queryKey: ['my-enrollments'] });
+      if (targetLessonId) {
+        navigate(`/learn/${courseId}/${targetLessonId}`);
+        return;
+      }
       const level = course?.levels.find((l) => l.id === selectedLevelId) || course?.levels[0];
       const firstLesson = level?.modules[0]?.lessons[0];
       if (firstLesson) {
@@ -48,12 +55,12 @@ export function CourseOverviewPage({ user }: { user: User | null }) {
 
   const activeLevel = course.levels.find((l) => l.id === selectedLevelId) || course.levels[0];
 
-  function handleStart() {
+  function handleStart(targetLessonId?: string) {
     if (!user) {
       navigate('/auth');
       return;
     }
-    enrollMutation.mutate();
+    enrollMutation.mutate(targetLessonId);
   }
 
   return (
@@ -111,13 +118,25 @@ export function CourseOverviewPage({ user }: { user: User | null }) {
                 {mod.lessons.map((les) => (
                   <li
                     key={les.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-sm transition hover:border-indigo-200 hover:bg-indigo-50/40"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-sm transition hover:border-indigo-200 hover:bg-indigo-50/40"
                   >
                     <span className="flex items-center gap-2 font-medium text-slate-800">
-                      <BookOpen className="h-4 w-4 text-indigo-600" />
+                      <BookOpen className="h-4 w-4 shrink-0 text-indigo-600" />
                       {les.title}
                     </span>
-                    <span className="text-xs font-medium text-slate-500">{les.estimated_minutes} min</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-medium text-slate-500">{les.estimated_minutes} min</span>
+                      <Button
+                        variant={user ? 'primary' : 'secondary'}
+                        onClick={() => handleStart(les.id)}
+                        disabled={enrollMutation.isPending}
+                        className="px-3 py-1.5 text-xs"
+                        aria-label={user ? `Play ${les.title}` : `Sign in to play ${les.title}`}
+                      >
+                        {user ? <Play className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+                        {user ? 'Play' : 'Sign in to Play'}
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -127,7 +146,7 @@ export function CourseOverviewPage({ user }: { user: User | null }) {
       )}
 
       <div className="flex items-center justify-end gap-3">
-        <Button onClick={handleStart} disabled={enrollMutation.isPending}>
+        <Button onClick={() => handleStart()} disabled={enrollMutation.isPending}>
           <Play className="h-4 w-4" />
           {user ? 'Start Learning Path' : 'Sign In to Enroll'}
         </Button>

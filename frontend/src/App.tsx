@@ -27,6 +27,8 @@ function AppShell() {
 
   function refreshAuth() {
     qc.invalidateQueries({ queryKey: ['current-user'] });
+    qc.invalidateQueries({ queryKey: ['my-enrollments'] });
+    qc.invalidateQueries({ queryKey: ['progress'] });
   }
 
   return (

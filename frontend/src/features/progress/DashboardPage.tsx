@@ -14,6 +14,8 @@ function EnrollmentCard({ courseId }: { courseId: string }) {
   const { data: progress } = useQuery({
     queryKey: ['progress', courseId],
     queryFn: () => apiClient.getProgress(courseId),
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 
   if (!course || !progress) return null;
@@ -66,6 +68,8 @@ export function DashboardPage() {
   const { data: enrollments = [], isLoading } = useQuery({
     queryKey: ['my-enrollments'],
     queryFn: () => apiClient.myEnrollments(),
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 
   return (
