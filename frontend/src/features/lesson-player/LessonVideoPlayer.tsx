@@ -189,7 +189,7 @@ export function LessonVideoPlayer({
             onVideoComplete?.();
           }}
           onError={() => setVideoAvailable(false)}
-          className="mx-auto max-h-[420px] w-full object-contain"
+          className="mx-auto max-h-[260px] w-full object-contain sm:max-h-[360px] lg:max-h-[440px]"
         >
           {trackSrc && (
             <track

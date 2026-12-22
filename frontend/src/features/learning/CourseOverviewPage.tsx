@@ -71,7 +71,7 @@ export function CourseOverviewPage({ user }: { user: User | null }) {
             <Badge key={t}>{t}</Badge>
           ))}
         </div>
-        <h1 className="text-3xl font-extrabold text-slate-900">{course.title}</h1>
+        <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{course.title}</h1>
         <p className="text-slate-600">{course.description}</p>
       </Card>
 

@@ -32,9 +32,9 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 text-slate-900">
       <Navbar user={user} onAuthChange={refreshAuth} />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-8">
         <Routes>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/auth" element={<AuthPage onSuccess={refreshAuth} />} />

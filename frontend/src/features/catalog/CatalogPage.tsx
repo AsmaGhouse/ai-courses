@@ -16,12 +16,12 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-8 text-white shadow-lg sm:p-10">
-        <div className="max-w-2xl space-y-4">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-5 text-white shadow-lg sm:rounded-3xl sm:p-8 lg:p-10">
+        <div className="max-w-2xl space-y-3 sm:space-y-4">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
             <Sparkles className="h-3.5 w-3.5" /> Guided AI Programming Courses
           </span>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
             Learn React 19 with Your Personal AI Teacher
           </h1>
           <p className="text-indigo-100">

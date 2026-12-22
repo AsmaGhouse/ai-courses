@@ -230,9 +230,9 @@ export function LessonPlayerPage() {
         </Button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
         {/* Main Lesson + Code Demo + Quiz */}
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card className="space-y-4">
             <div className="space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
@@ -377,7 +377,7 @@ export function LessonPlayerPage() {
         </div>
 
         {/* AI Tutor Side Panel */}
-        <Card className="flex h-[540px] flex-col justify-between gap-3">
+        <Card className="flex h-[420px] flex-col justify-between gap-3 sm:h-[500px] lg:sticky lg:top-20 lg:h-[560px]">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-indigo-600" />
