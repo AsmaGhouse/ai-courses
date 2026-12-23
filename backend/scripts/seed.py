@@ -6,6 +6,7 @@ from app.core.security import hash_password
 from app.models.course import CodeExample, Course, CourseLevel, Lesson, Module
 from app.models.quiz import AnswerOption, Question, Quiz
 from app.models.user import User
+from scripts.angular_course import seed_angular_course
 
 
 def _add_lesson(
@@ -110,6 +111,7 @@ def seed_database(db: Session) -> None:
             and len(existing_course.levels) == 1
             and len(existing_course.levels[0].modules) == 6
         ):
+            seed_angular_course(db, admin.id)
             db.commit()
             return
         db.delete(existing_course)
@@ -380,6 +382,7 @@ def seed_database(db: Session) -> None:
     for spec in lessons_spec:
         _add_lesson(db, *spec)
 
+    seed_angular_course(db, admin.id)
     db.commit()
 
 

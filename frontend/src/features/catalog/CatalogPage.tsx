@@ -22,7 +22,7 @@ export function CatalogPage() {
             <Sparkles className="h-3.5 w-3.5" /> Guided AI Programming Courses
           </span>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
-            Learn React 19 with Your Personal AI Teacher
+            Master React 19 & Angular 22 with Your Personal AI Teacher
           </h1>
           <p className="text-indigo-100">
             Follow one complete end-to-end path, experiment in the live code playground, ask the

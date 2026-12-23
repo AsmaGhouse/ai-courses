@@ -9,6 +9,11 @@ import type {
   TutorAskResponse,
   User,
 } from '../types/api';
+import {
+  ANGULAR_ANSWER_KEYS,
+  ANGULAR_COURSE_DETAIL,
+  ANGULAR_LESSONS,
+} from './angularCourseData';
 
 const STORAGE_KEY = 'novacode_demo_state_v1';
 
@@ -110,6 +115,7 @@ const SEED_COURSES: CourseDetail[] = [
       },
     ],
   },
+  ANGULAR_COURSE_DETAIL,
 ];
 
 function makeLesson(
@@ -612,6 +618,7 @@ const SEED_LESSONS: Record<string, LessonDetail> = {
       { id: 'o-r6e-b', text: 'document.querySelector' },
     ],
   ),
+  ...ANGULAR_LESSONS,
 };
 
 const ANSWER_KEYS: DemoQuizAnswerKey = {
@@ -638,6 +645,7 @@ const ANSWER_KEYS: DemoQuizAnswerKey = {
   'q-r6c': { correctOptionIds: ['o-r6c-a'], explanation: '"use client" marks interactive client components.' },
   'q-r6d': { correctOptionIds: ['o-r6d-a'], explanation: 'invalidateQueries marks cached queries stale so they refetch.' },
   'q-r6e': { correctOptionIds: ['o-r6e-a'], explanation: 'getByRole tests components using accessible ARIA roles.' },
+  ...ANGULAR_ANSWER_KEYS,
 };
 
 function loadState(): DemoState {
@@ -859,6 +867,12 @@ export const demoEngine = {
       answer += 'React 19 `use()` can unwrap a Promise (inside `<Suspense>`) or read Context—even inside conditionals!';
     } else if (q.includes('ref')) {
       answer += 'In React 19, function components accept `ref` directly as a regular prop without needing `forwardRef`.';
+    } else if (q.includes('signal') || q.includes('computed')) {
+      answer += 'Angular 22 Signals (`signal()`, `computed()`, `linkedSignal()`, `resource()`) track dependencies automatically for fine-grained, zoneless-ready reactivity.';
+    } else if (q.includes('rxjs') || q.includes('switchmap') || q.includes('observable')) {
+      answer += 'In RxJS, `switchMap` cancels prior in-flight requests (great for search), `exhaustMap` ignores duplicates while busy, and `takeUntilDestroyed()` prevents memory leaks.';
+    } else if (q.includes('defer') || q.includes('ssr') || q.includes('hydration')) {
+      answer += 'Angular `@defer (on viewport)` splits heavy UI out of the initial bundle, and SSR with incremental hydration + event replay makes pages fast and SEO-friendly.';
     } else if (q.includes('rsc') || q.includes('server')) {
       answer += 'Server Components run on the server with zero client JS, while `"use client"` marks interactive components.';
     } else {
