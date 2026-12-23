@@ -1,0 +1,101 @@
+{
+  "course": "Angular 22 Complete Course (Beginner to Senior)",
+  "lessons": [
+    {
+      "title": "1.1 Angular Foundations, SPA & TypeScript Essentials",
+      "script": "Welcome to the Angular 22 Complete Course! Angular is a full-featured TypeScript framework built for scalable single-page and server-rendered web applications. Before we write our first component, let's lock in the TypeScript foundations you'll use every day: interfaces, generics, union types, async and await, optional chaining with question-mark dot, and nullish coalescing with double question marks. Nullish coalescing is especially handy because it only falls back when a value is null or undefined, preserving zero or an empty string. Try the interactive playground below, then take the quick quiz to move on to Module 2."
+    },
+    {
+      "title": "2.1 Angular CLI, Standalone Bootstrap & ApplicationConfig",
+      "script": "In Module 2, we set up a modern Angular 22 project using the Angular CLI. Modern Angular uses a standalone-first architecture, which means no NgModule boilerplate. Your app starts in main dot ts by calling bootstrapApplication with your root component and an ApplicationConfig object from app dot config dot ts. Inside that config, you register clean functional providers like provideRouter for navigation, provideHttpClient for API calls, and provideZonelessChangeDetection for maximum performance. Explore the provider config in the playground below."
+    },
+    {
+      "title": "3.1 Standalone Components, Smart/Presentational & Host Bindings",
+      "script": "Components are the building blocks of every Angular interface. Each standalone component uses the Component decorator to define its selector, template, styles, and the imports it needs directly. As your app grows, split components into two roles: smart container components that talk to services and hold state, and reusable presentational components that only render inputs and emit outputs. You can also bind classes, attributes, and events directly to the component's host element using the host metadata property."
+    },
+    {
+      "title": "4.1 Interpolation, Property, Event, Two-Way & Template Variables",
+      "script": "Angular connects your TypeScript class and HTML template through four core data bindings. Use double curly braces for interpolation, square brackets for property, class, or style binding, parentheses for event binding with dollar-event, and banana-in-a-box syntax—square brackets around parentheses—for two-way binding like ngModel. You can also add a hash template reference variable to inspect an input or child element directly in the template. Test live two-way binding in the playground below."
+    },
+    {
+      "title": "5.1 Built-in @if, @for (track), @switch, @let & Content Projection",
+      "script": "Modern Angular replaces legacy structural directives with fast, built-in template control flow: at-if and at-else for conditions, at-for with a mandatory track expression and an optional at-empty fallback for lists, at-switch for multi-branch UI, and at-let for local template variables. Requiring track in at-for lets Angular reuse DOM nodes efficiently when lists update. And when you want flexible wrapper components, use ng-content slots with fallback content for multi-slot content projection."
+    },
+    {
+      "title": "6.1 Signal input(), output(), model() & Signal Queries (viewChild)",
+      "script": "In Module 6, we connect parent and child components using Angular's modern signal-based APIs. Use input() to receive reactive read-only inputs, output() to emit strongly typed events, and model() whenever you need a writable two-way bindable signal between parent and child. To query child elements or projected content, use signal queries like viewChild, viewChildren, contentChild, and contentChildren. These give you reactive, strictly typed communication with far less boilerplate than legacy decorators."
+    },
+    {
+      "title": "7.1 signal(), computed(), effect(), linkedSignal() & resource()/httpResource()",
+      "script": "Signals are the heart of modern Angular 22 reactivity. A signal holds a reactive value that you update with set or update, and expose safely with asReadonly. computed() derives a memoized, read-only value that recalculates only when its signal dependencies change. effect() runs side effects when signals update, and linkedSignal() creates writable state that resets automatically when a source signal changes. For async data, Angular 22 provides resource() and httpResource(), giving you built-in loading, error, and value signals."
+    },
+    {
+      "title": "8.1 Custom Directives, Host Directives & Pure/Impure Pipes",
+      "script": "Directives let you attach reusable behavior directly to DOM elements, and Angular's Directive Composition API lets components compose multiple directives cleanly via hostDirectives. Pipes transform values for display inside templates—from built-in Date, Currency, and Async pipes to your own custom pipes. Always prefer pure pipes, because Angular only re-runs a pure pipe when its input reference or primitive value actually changes, keeping your templates fast."
+    },
+    {
+      "title": "9.1 Lifecycle Hooks, DestroyRef, OnPush & Zoneless Angular",
+      "script": "Every Angular component moves through a predictable lifecycle, from ngOnChanges and ngOnInit to ngAfterViewInit and ngOnDestroy. In modern Angular, pair DestroyRef with takeUntilDestroyed() to automatically clean up subscriptions and prevent memory leaks. For rendering speed, combine OnPush change detection with Signals and Zoneless Angular so Angular updates only the exact views whose signals changed, instead of checking the entire component tree."
+    },
+    {
+      "title": "10.1 @Injectable, inject(), Hierarchical DI & InjectionTokens",
+      "script": "Angular's hierarchical Dependency Injection system is one of its greatest enterprise strengths. Mark shared services with Injectable providedIn root for tree-shakeable singletons, or provide them at a route or component level for scoped state. Prefer the modern inject() function inside injection contexts for cleaner TypeScript inference, and use InjectionToken with useValue, useClass, or useFactory to inject configuration and swappable implementations cleanly."
+    },
+    {
+      "title": "11.1 provideRouter(), Lazy Loading, Functional Guards & Resolvers",
+      "script": "Angular Router handles navigation, nested layouts, route parameters, and code splitting. Register your routes with provideRouter() in app dot config dot ts, and lazy-load standalone pages with loadComponent or feature routes with loadChildren to keep your initial bundle small. Protect private routes using clean functional guards like canActivate, canDeactivate, and canMatch, and preload required data with functional resolvers."
+    },
+    {
+      "title": "12.1 Template-Driven, Reactive Forms & Angular 22 Signal Forms",
+      "script": "Angular 22 gives you three powerful form approaches: Template-Driven forms for simple inputs, Reactive Forms with typed FormGroups for complex enterprise forms, and Angular 22's newly stabilized Signal Forms using form(), schema(), and formField. Signal Forms unify field values, touched and dirty metadata, schema-driven validation, and accessible error handling into one reactive model. You'll also learn ControlValueAccessor for building reusable custom form controls."
+    },
+    {
+      "title": "13.1 Observables, Subjects, Flattening Operators & Memory Safety",
+      "script": "RxJS remains essential for senior Angular developers handling complex async event streams. Know your core flattening operators: switchMap cancels previous in-flight requests—perfect for live search; exhaustMap ignores duplicate clicks while busy—ideal for login buttons; concatMap queues in order; and mergeMap runs in parallel. Combine streams with combineLatest and forkJoin, recover with catchError and retry, and always prevent memory leaks with AsyncPipe or takeUntilDestroyed()."
+    },
+    {
+      "title": "14.1 HttpClient, Functional Interceptors & httpResource()",
+      "script": "To talk to REST APIs like a Python FastAPI backend, register provideHttpClient with withFetch and functional interceptors in app dot config dot ts. Functional interceptors cleanly attach auth tokens, log latency, and normalize HTTP errors in one place. Use httpResource() for declarative, signal-based GET requests, and HttpClient for POST, PATCH, DELETE, file uploads, and request cancellation."
+    },
+    {
+      "title": "15.1 Signals State, NgRx Store & NgRx Signal Store",
+      "script": "Good state management starts simple and scales cleanly. Use local signals inside components, signal-based services for shared feature state, and NgRx Signal Store—with withState, withComputed, and withMethods—or classic NgRx Store with Actions, Reducers, Selectors, and Effects for large multi-team enterprise apps. Always keep state immutable, derive values with computed selectors, and persist only what you need."
+    },
+    {
+      "title": "16.1 Render Hooks, Dynamic Components, @boundary/@error & Angular Aria",
+      "script": "In Module 16, we explore Angular 22's advanced APIs. Use afterNextRender and afterRenderEffect for SSR-safe browser DOM measurements, and ViewContainerRef dot createComponent to render dynamic components at runtime. Angular 22 also introduces template error boundaries with at-boundary and at-error to isolate failing UI subtrees safely, plus Angular Aria and the Angular CDK for building accessible, headless UI components."
+    },
+    {
+      "title": "17.1 @defer Blocks, NgOptimizedImage, Virtual Scrolling & Profiling",
+      "script": "Performance is a feature. Use Angular's at-defer blocks with on viewport or on interaction, paired with at-placeholder and at-loading, to split heavy widgets out of your initial JavaScript bundle. Use NgOptimizedImage to speed up Largest Contentful Paint, CDK virtual scrolling for huge lists, and OnPush with Signals to minimize rendering work. Always measure with Angular DevTools and Lighthouse before and after optimizing."
+    },
+    {
+      "title": "18.1 Angular SSR, Prerendering, Incremental Hydration & SEO",
+      "script": "Server-side rendering and static prerendering deliver instant HTML for users and search engines. Angular SSR hydrates on the client with Event Replay—capturing early user clicks before JavaScript finishes loading—and Incremental Hydration so heavy below-the-fold sections hydrate only when needed. Combine SSR with Angular's Title and Meta services for strong SEO and clean structured metadata on every route."
+    },
+    {
+      "title": "19.1 Vitest, TestBed, Signal Testing, HttpTestingController & Playwright",
+      "script": "Reliable enterprise apps depend on automated testing. Use Vitest and TestBed to unit-test components, Signals, pipes, directives, guards, and forms quickly. Use HttpTestingController to verify and flush mocked API requests without touching a real network. Finally, add Playwright end-to-end tests in CI to verify full learner flows like login, course enrollment, quizzes, and progress persistence."
+    },
+    {
+      "title": "20.1 XSS Sanitization, CSRF, Secure Auth & AI Prompt Security",
+      "script": "Security must be built in from day one. Angular automatically sanitizes template bindings to prevent cross-site scripting—avoid bypassing sanitization unless strictly audited. Protect sessions with HttpOnly cookies, CSRF tokens, CORS allowlists, CSP headers, and backend authorization checks on every endpoint. And for AI features, never put LLM API keys in Angular bundles—always proxy requests through your backend with rate limits and prompt-injection protection."
+    },
+    {
+      "title": "21.1 Feature-Based Architecture, Facades, SOLID & Nx Monorepos",
+      "script": "As an Angular codebase grows, organize by domain feature—keeping core, shared, and feature folders cleanly separated. Apply SOLID principles and the Facade pattern so UI components depend on a simple, stable service API rather than raw store or HTTP details. When scaling across multiple apps and teams, use Nx monorepos with enforced module boundaries and clear code ownership."
+    },
+    {
+      "title": "22.1 CLI Schematics, Docker + Nginx, GitHub Actions CI/CD & Upgrades",
+      "script": "Shipping cleanly to production requires solid tooling. Enforce quality with TypeScript strict mode, ESLint, Prettier, and bundle budgets. Package your Angular app in a multi-stage Docker image—building in Node and serving static files with Nginx configured with try_files to index dot html for SPA routing. Automate lint, tests, build, and deployment in GitHub Actions, and keep dependencies current with ng update."
+    },
+    {
+      "title": "23.1 Streaming SSE Chatbots, FastAPI AI Gateway & Token Quotas",
+      "script": "In Module 23, you connect Angular 22 to modern AI backends like Python FastAPI. Your FastAPI gateway securely holds LLM keys, validates prompts, enforces per-user quotas, and streams tokens back over Server-Sent Events or WebSockets. On the Angular side, Signals make rendering streaming markdown responses, chat history, loading states, retries, and graceful fallbacks smooth and responsive."
+    },
+    {
+      "title": "24.1 4 Capstone Projects & Senior Angular Interview Prep",
+      "script": "Congratulations on reaching Module 24! Put everything you've learned into four portfolio-grade projects: an Angular Learning Management System, an Enterprise Admin Dashboard, an AI Angular Tutor powered by FastAPI, and a production Senior SSR Application with full CI/CD and tests. Review the senior interview checklist covering Signals versus RxJS, hierarchical DI, Zoneless change detection, Signal Forms, SSR hydration, and security. You are ready to build and lead production Angular 22 applications!"
+    }
+  ]
+}
